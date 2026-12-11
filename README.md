@@ -8,9 +8,10 @@ The website for **bRecordX**, brecordx.com: what you ask AI, and what it answers
 
 - **Seal a record:** paste a question and an AI answer; the connected bWalletX encrypts them over BRC-100 `encrypt` with protocol `[2, 'brecordx']`, counterparty `self` and a fresh `keyID` per record. Nothing is uploaded and there is no server.
 - **Open it again:** `decrypt` with the same protocol and key ID. Only the wallet that sealed it can.
-- **Save the sealed record** as a `.brx.json` file (`{ brecordx: 1, protocolID, keyID, owner, sealedAt, ciphertext }`, base64) and open it later on the page.
+- **Save the sealed record** as a `.brx.json` file (`{ brecordx: 1, protocolID, keyID, owner, sealedAt, ciphertext }`, base64) and open it later on the page. Many files can be opened at once.
+- **Record Claude Code automatically** (`bwalletx record on --to <identity key>`, bwalletx CLI 0.7.0+): a Stop hook seals each turn to the owner's identity key from a one-time sender key, so the CLI never holds the owner's private key. Those envelopes also carry `sender` (66-hex public key); the page opens them with `counterparty: sender` instead of `self`. The section's key fills in from the connected wallet.
 
-Writing records to Bitcoin, the records list, recording from the extension and the CLI, proof of when, and sharing are **Coming** on the page. Move one to Live only when someone can use it.
+Writing records to Bitcoin, the records list, recording from the extension and other AI tools, proof of when, and sharing are **Coming** on the page. Move one to Live only when someone can use it.
 
 Note: BRC-42 keys don't include the calling site, so any site that uses protocol `[2, 'brecordx']` derives the same keys. The wallet asks the user before a site uses the protocol.
 
