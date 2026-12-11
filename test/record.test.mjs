@@ -37,4 +37,38 @@ await assert.rejects(R.seal(me, publicKey, { tool: 'x', asked: ' ', answered: ''
 await assert.rejects(R.seal(me, publicKey, { asked: 'a'.repeat(R.MAX_BYTES + 1) }), /too long/);
 assert.match(R.check({ brecordx: 1, protocolID: [2, 'other'], keyID: 'k', ciphertext: 'AA==' }), /different protocol/);
 assert.match(R.check({}), /not a bRecordX/);
+
+// Records from the bwalletx CLI recorder: sealed TO the owner's identity key by a one-time sender key
+// (same as bwalletx src/record/seal.ts). They carry `sender`; the owner opens them with counterparty = sender.
+const sender = PrivateKey.fromRandom();
+const body = { v: 1, tool: 'Claude Code', asked: 'yes build it', answered: 'Built.', at: new Date().toISOString(), model: 'claude-opus-5-5' };
+const { ciphertext } = await new ProtoWallet(sender).encrypt({
+  plaintext: Array.from(new TextEncoder().encode(JSON.stringify(body))),
+  protocolID: [2, 'brecordx'],
+  keyID: 'cli-1',
+  counterparty: publicKey,
+});
+const cliEnv = {
+  brecordx: 1, protocolID: [2, 'brecordx'], keyID: 'cli-1', owner: publicKey,
+  sender: sender.toPublicKey().toString(), sealedAt: body.at, ciphertext: Buffer.from(ciphertext).toString('base64'),
+};
+assert.equal(R.check(cliEnv), null);
+const opened = await R.open(me, cliEnv);
+assert.equal(opened.asked, 'yes build it');
+assert.equal(opened.model, 'claude-opus-5-5');
+await assert.rejects(R.open(other, cliEnv));
+// Without `sender` the owner's wallet would try 'self' and fail: the field matters.
+await assert.rejects(R.open(me, { ...cliEnv, sender: undefined }));
+assert.match(R.check({ ...cliEnv, sender: 'not-a-key' }), /damaged/);
+assert.match(R.check({ ...cliEnv, sender: '04' + 'a'.repeat(64) }), /damaged/);
+
+// A real envelope from the CLI's own seal(), when a built bwalletx is at hand (CLI_SEAL=/path/to/dist/record/seal.js).
+if (process.env.CLI_SEAL) {
+  const { seal: cliSeal } = await import(process.env.CLI_SEAL);
+  const real = await cliSeal(publicKey, { v: 1, tool: 'Claude Code', asked: 'from the CLI', answered: 'ok', at: new Date().toISOString() });
+  assert.equal(R.check(real), null);
+  assert.equal((await R.open(me, JSON.parse(JSON.stringify(real)))).asked, 'from the CLI');
+  await assert.rejects(R.open(other, real));
+  console.log('record.js: opened a real CLI envelope');
+}
 console.log('record.js: all checks passed');

@@ -2,8 +2,10 @@
    bWalletX keys over BRC-100 encrypt, and opens it again with decrypt. Nothing is uploaded: the sealed record stays
    on this page until you save it as a file.
 
-   Keys: BRC-42/43 protocol [2, 'brecordx'], counterparty 'self', a fresh keyID per record, so every record has its
-   own key and only the wallet that sealed it can open it. Your wallet asks before any site uses this protocol.
+   Keys: BRC-42/43 protocol [2, 'brecordx'], a fresh keyID per record, so every record has its own key. Records
+   sealed here use counterparty 'self'. Records from the bwalletx CLI recorder (Claude Code) are sealed TO your
+   identity key by a one-time sender key, so the recorder never holds your private key; they carry `sender`, and
+   your wallet opens them with counterparty = sender. Either way only your wallet can open them, and it asks first.
 
    The pure parts (envelope, checks) are exported as window.bRecordX for tests: test/record.test.mjs. */
 (() => {
@@ -48,6 +50,8 @@
     };
   }
 
+  const isKey = (k) => typeof k === 'string' && /^0[23][0-9a-fA-F]{64}$/.test(k);
+
   /** Is `x` a sealed record this page can open? Returns an error message or null. */
   function check(x) {
     if (!x || typeof x !== 'object' || x.brecordx !== 1) return 'This is not a bRecordX record.';
@@ -55,10 +59,11 @@
       return 'This record uses a different protocol.';
     if (typeof x.keyID !== 'string' || !x.keyID || x.keyID.length > 200) return 'This record has no key ID.';
     if (typeof x.ciphertext !== 'string' || !/^[A-Za-z0-9+/]+=*$/.test(x.ciphertext)) return 'This record is damaged.';
+    if (x.sender !== undefined && !isKey(x.sender)) return 'This record is damaged.';
     return null;
   }
 
-  /** Open a sealed record with `wallet`. Resolves with { tool, asked, answered, at }. */
+  /** Open a sealed record with `wallet`. Resolves with { tool, asked, answered, at, model?, project? }. */
   async function open(wallet, x) {
     const bad = check(x);
     if (bad) throw new Error(bad);
@@ -66,14 +71,14 @@
       ciphertext: unb64(x.ciphertext),
       protocolID: PROTOCOL,
       keyID: x.keyID,
-      counterparty: 'self',
+      counterparty: x.sender || 'self',
     });
     const body = JSON.parse(dec.decode(new Uint8Array(plaintext)));
     if (!body || body.v !== 1) throw new Error('This record is damaged.');
     return body;
   }
 
-  window.bRecordX = { seal, open, check, PROTOCOL, MAX_BYTES };
+  window.bRecordX = { seal, open, check, isKey, PROTOCOL, MAX_BYTES };
   if (typeof document === 'undefined' || !document.getElementById('rec')) return;
 
   /* ---------- the page ---------- */
@@ -94,12 +99,37 @@
     wallet = e.detail && e.detail.wallet;
     key = e.detail && e.detail.identityKey;
     $('who').textContent = key ? 'Sealing with ' + short(key) : '';
+    setupLine();
   });
   document.addEventListener('bwalletx:disconnected', () => {
     wallet = null;
     key = null;
     $('who').textContent = '';
+    setupLine();
   });
+
+  /* The one-line Claude Code setup, with the connected wallet's identity key filled in. */
+  const setupLine = () => {
+    const el = $('setupKey');
+    if (!el) return;
+    el.textContent = isKey(key) ? key : '<your identity key>';
+    $('setupHint').textContent = isKey(key)
+      ? 'That is your bWalletX identity key. It is public: records are sealed to it, and only your wallet can open them.'
+      : 'Connect bWalletX above and your identity key fills in here.';
+  };
+  setupLine();
+  const copy = $('copySetup');
+  if (copy)
+    copy.addEventListener('click', async () => {
+      const text = $('setupCmd').textContent.trim();
+      try {
+        await navigator.clipboard.writeText(text);
+        copy.textContent = 'Copied';
+      } catch {
+        copy.textContent = 'Select and copy';
+      }
+      setTimeout(() => (copy.textContent = 'Copy'), 1800);
+    });
 
   /** Make sure a wallet is connected: click the Connect button and wait for it. */
   const needWallet = () =>
@@ -145,19 +175,50 @@
     }
   });
 
-  const show = (body) => {
-    $('oTool').textContent = body.tool || 'AI';
-    $('oAt').textContent = new Date(body.at).toLocaleString();
-    $('oAsked').textContent = body.asked || '(nothing)';
-    $('oAnswered').textContent = body.answered || '(nothing)';
-    $('opened').hidden = false;
-    $('opened').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  /** Show opened records, oldest first (a session reads top to bottom). */
+  const show = (bodies) => {
+    const box = $('opened');
+    box.textContent = '';
+    bodies
+      .slice()
+      .sort((a, b) => String(a.at).localeCompare(String(b.at)))
+      .forEach((body) => {
+        const item = document.createElement('article');
+        item.className = 'rec';
+        const meta = document.createElement('p');
+        meta.className = 'meta';
+        const at = new Date(body.at);
+        meta.textContent = [body.tool || 'AI', body.model, body.project, isNaN(at) ? '' : at.toLocaleString()]
+          .filter(Boolean)
+          .map((t) => String(t).slice(0, 80))
+          .join(' · ');
+        item.appendChild(meta);
+        [['You asked', body.asked, ''], ['It answered', body.answered, ' a']].forEach(([label, text, cls]) => {
+          const line = document.createElement('div');
+          line.className = 'line' + cls;
+          const small = document.createElement('small');
+          small.textContent = label;
+          const span = document.createElement('span');
+          span.textContent = text || '(nothing)';
+          line.append(small, span);
+          item.appendChild(line);
+        });
+        if (body.redacted) {
+          const r = document.createElement('p');
+          r.className = 'red';
+          r.textContent = 'Some secrets (keys, passwords) were blanked out before this was sealed.';
+          item.appendChild(r);
+        }
+        box.appendChild(item);
+      });
+    box.hidden = !bodies.length;
+    if (bodies.length) box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   };
 
   $('openNow').addEventListener('click', async () => {
     if (!sealed) return;
     try {
-      show(await open(await needWallet(), sealed));
+      show([await open(await needWallet(), sealed)]);
     } catch (e) {
       say($('recMsg'), why(e));
     }
@@ -175,33 +236,55 @@
     setTimeout(() => URL.revokeObjectURL(a.href), 5000);
   });
 
-  const openFile = async (file) => {
+  const MAX_FILES = 200;
+  /** Open one or many saved .brx.json files. Your wallet asks first; a refusal stops the rest. */
+  const openFiles = async (list) => {
     say($('openMsg'), '');
-    if (!file) return;
-    if (file.size > MAX_BYTES * 2) return say($('openMsg'), 'That file is too big to be a bRecordX record.');
-    let x;
-    try {
-      x = JSON.parse(await file.text());
-    } catch {
-      return say($('openMsg'), 'This is not a bRecordX record.');
+    const files = Array.from(list || []);
+    if (!files.length) return;
+    if (files.length > MAX_FILES) return say($('openMsg'), 'Open at most ' + MAX_FILES + ' records at a time.');
+    const records = [];
+    const notes = [];
+    for (const file of files) {
+      if (file.size > MAX_BYTES * 2) {
+        notes.push(file.name + ': too big to be a bRecordX record.');
+        continue;
+      }
+      try {
+        const x = JSON.parse(await file.text());
+        const bad = check(x);
+        if (bad) notes.push(file.name + ': ' + bad);
+        else records.push(x);
+      } catch {
+        notes.push(file.name + ': not a bRecordX record.');
+      }
     }
-    const bad = check(x);
-    if (bad) return say($('openMsg'), bad);
-    try {
-      const w = await needWallet();
-      if (x.owner && key && x.owner !== key)
-        return say($('openMsg'), 'This record was sealed by another wallet (' + short(x.owner) + '). Only that wallet can open it.');
-      show(await open(w, x));
-    } catch (e) {
-      say($('openMsg'), why(e).replace('sealed', 'opened'));
+    const bodies = [];
+    if (records.length) {
+      try {
+        const w = await needWallet();
+        for (const x of records) {
+          if (x.owner && key && x.owner !== key) {
+            notes.push('One record was sealed for another wallet (' + short(x.owner) + '). Only that wallet can open it.');
+            continue;
+          }
+          bodies.push(await open(w, x));
+        }
+      } catch (e) {
+        notes.push(why(e).replace('sealed', 'opened'));
+      }
     }
+    show(bodies);
+    if (bodies.length && records.length > 1) notes.unshift('Opened ' + bodies.length + ' of ' + files.length + '.');
+    const uniq = [...new Set(notes)];
+    if (uniq.length) say($('openMsg'), uniq.slice(0, 6).join(' ') + (uniq.length > 6 ? ' …' : ''), bodies.length ? 'ok' : '');
   };
-  $('file').addEventListener('change', (e) => openFile(e.target.files && e.target.files[0]));
+  $('file').addEventListener('change', (e) => openFiles(e.target.files));
   const drop = $('drop');
   ['dragenter', 'dragover'].forEach((t) => drop.addEventListener(t, (e) => (e.preventDefault(), drop.classList.add('over'))));
   ['dragleave', 'drop'].forEach((t) => drop.addEventListener(t, () => drop.classList.remove('over')));
   drop.addEventListener('drop', (e) => {
     e.preventDefault();
-    openFile(e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]);
+    openFiles(e.dataTransfer && e.dataTransfer.files);
   });
 })();

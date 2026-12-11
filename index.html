@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>bRecordX · Your AI conversations, sealed with your key</title>
-<meta name="description" content="bRecordX keeps a record of what you ask AI and what it answers, encrypted with your own bWalletX keys so only you can read it back. Today: seal and open records in your browser. Writing them to Bitcoin is next.">
+<meta name="description" content="bRecordX keeps a record of what you ask AI and what it answers, encrypted with your own bWalletX keys so only you can read it back. Today: seal and open records in your browser, and record Claude Code automatically. Writing them to Bitcoin is next.">
 <link rel="canonical" href="https://brecordx.com/">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://brecordx.com/">
@@ -124,6 +124,7 @@ textarea:focus,select:focus{border-color:var(--edge-gold)}
 select{min-height:46px;appearance:none;background-image:linear-gradient(45deg,transparent 50%,#a9a69c 50%),linear-gradient(135deg,#a9a69c 50%,transparent 50%);background-position:calc(100% - 20px) 50%,calc(100% - 15px) 50%;background-size:5px 5px;background-repeat:no-repeat}
 .who{margin:12px 0 0;font:500 13px/1.3 var(--mf);color:var(--dim);min-height:1em}
 .msg{margin:14px 0 0;padding:12px 14px;border-radius:12px;color:#ffb4a8;background:rgba(255,90,79,.06);font-size:15px}
+.msg.ok{color:var(--muted);background:rgba(255,255,255,.03)}
 .sealed{margin-top:18px;padding:18px;border-radius:18px;background:linear-gradient(160deg,#16130a,#0b0b0c 70%);border:1px solid rgba(255,210,77,.5)}
 .sealed .top{display:flex;align-items:center;gap:10px;font:600 17px/1.2 var(--hf)}
 .sealed .top svg{width:22px;height:22px;flex:none}
@@ -139,7 +140,23 @@ select{min-height:46px;appearance:none;background-image:linear-gradient(45deg,tr
 .pick input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer;font-size:0}
 .pick:focus-within{outline:2px solid var(--gold-hi);outline-offset:3px}
 .opened{margin-top:18px;display:grid;gap:10px}
-.opened .meta{font:500 13px/1.3 var(--mf);color:var(--dim)}
+.opened .meta{font:500 13px/1.3 var(--mf);color:var(--dim);margin:0}
+.opened .rec{display:grid;gap:10px}
+.opened .rec+.rec{padding-top:18px;border-top:1px solid var(--edge)}
+.opened .red{margin:0;font-size:13px;color:var(--dim)}
+/* Claude Code setup */
+.auto{margin-top:36px;display:grid;grid-template-columns:1.1fr .9fr;gap:20px;align-items:start}
+@media (max-width:900px){.auto{grid-template-columns:1fr}}
+.cmd{display:flex;align-items:flex-start;gap:12px;margin:0;padding:16px 16px 16px 18px;border-radius:16px;background:#07080a;border:1px solid var(--edge-gold)}
+.cmd code{flex:1;min-width:0;font:500 14px/1.6 var(--mf);color:var(--ink);word-break:break-all;white-space:pre-wrap}
+.cmd code .k{color:var(--gold-hi)}
+.cmd .btn{flex:none}
+.auto .hint2{margin:12px 0 0;font-size:14px;color:var(--dim)}
+.auto ul{margin:0;padding:0;list-style:none;display:grid;gap:12px}
+.auto li{padding-left:22px;position:relative;color:var(--muted);font-size:15px}
+.auto li::before{content:"";position:absolute;left:4px;top:.6em;width:7px;height:7px;border-radius:50%;background:var(--gold)}
+.auto li b{color:var(--ink);font-weight:600}
+.auto li code{font:500 13px/1.4 var(--mf);color:var(--ink)}
 .line{padding:14px 16px;border-radius:16px;background:#07080a;border:1px solid var(--edge);white-space:pre-wrap;word-break:break-word;font-size:15px}
 .line small{display:block;font:600 11px/1 var(--hf);letter-spacing:.1em;text-transform:uppercase;color:var(--dim);margin-bottom:8px}
 .line.a{border-color:var(--edge-gold)}
@@ -189,6 +206,7 @@ footer{border-top:1px solid #121317;padding:40px 0 56px;color:var(--dim);font-si
   <a class="brand" href="/" aria-label="bRecordX home"><img src="/logo.svg" alt="" width="22" height="30"><span><span class="sr">b</span>Record<span class="xw">X</span></span></a>
   <nav class="nav-links" aria-label="Main">
     <a class="hide-s" href="#try">Try it</a>
+    <a class="hide-s" href="#claude-code">Claude Code</a>
     <a class="hide-s" href="#how">How it works</a>
     <a class="hide-s" href="#status">Status</a>
     <span data-bwx-connect></span>
@@ -206,7 +224,7 @@ footer{border-top:1px solid #121317;padding:40px 0 56px;color:var(--dim);font-si
       <a class="btn btn-gold" href="#try">Seal a record</a>
       <a class="btn btn-ghost" href="https://bwalletx.com/get">Get bWalletX</a>
     </div>
-    <p class="hint">Today you can seal and open records here, in your browser. Writing them to Bitcoin is next: see Status.</p>
+    <p class="hint">Today you can seal and open records here, in your browser, and <a href="#claude-code">record Claude Code automatically</a>. Writing them to Bitcoin is next: see Status.</p>
   </div>
   <div class="stage" role="img" aria-label="A question and an AI answer fold into one gold sealed record, opened only by your key.">
     <div class="bub q"><small>You asked</small>Draft a polite note to my landlord about the boiler.</div>
@@ -265,19 +283,41 @@ footer{border-top:1px solid #121317;padding:40px 0 56px;color:var(--dim);font-si
         </div>
       </div>
 
-      <div class="panelc">
-        <h3>Open a saved record</h3>
-        <p class="pd">Drop a .brx.json file you saved here. Only the wallet that sealed it can open it.</p>
+      <div class="panelc" id="open">
+        <h3>Open saved records</h3>
+        <p class="pd">Drop one or many .brx.json files here, from this page or from the Claude Code recorder. Only the wallet they were sealed for can open them.</p>
         <div class="drop" id="drop">
-          <p>Drop your sealed record here</p>
-          <span class="btn btn-ghost btn-sm pick">Choose a file<input id="file" type="file" accept=".json,application/json" aria-label="Choose a sealed bRecordX record"></span>
+          <p>Drop your sealed records here</p>
+          <span class="btn btn-ghost btn-sm pick">Choose files<input id="file" type="file" multiple accept=".json,application/json" aria-label="Choose sealed bRecordX records"></span>
         </div>
         <p class="msg" id="openMsg" role="alert" hidden></p>
-        <div class="opened" id="opened" hidden>
-          <p class="meta"><span id="oTool"></span> · <span id="oAt"></span></p>
-          <div class="line"><small>You asked</small><span id="oAsked"></span></div>
-          <div class="line a"><small>It answered</small><span id="oAnswered"></span></div>
-        </div>
+        <div class="opened" id="opened" aria-live="polite" hidden></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="claude-code">
+  <div class="wrap">
+    <p class="kicker">Record as you work</p>
+    <h2>Record Claude Code <span class="gold">automatically.</span></h2>
+    <p class="sub">One line in your terminal. After that, every time Claude Code answers you, what you asked and what it answered are sealed to your key and kept on your computer.</p>
+
+    <div class="auto">
+      <div class="panelc">
+        <h3>Switch it on</h3>
+        <p class="pd">Needs Node.js. Run this once.</p>
+        <p class="cmd"><code id="setupCmd">npm i -g bwalletx &amp;&amp; bwalletx record on --to <span class="k" id="setupKey">&lt;your identity key&gt;</span></code><button class="btn btn-ghost btn-sm" type="button" id="copySetup">Copy</button></p>
+        <p class="hint2" id="setupHint">Connect bWalletX above and your identity key fills in here.</p>
+      </div>
+      <div class="panelc">
+        <h3>What it does</h3>
+        <ul>
+          <li><b>Seals each turn to your key.</b> The recorder uses a one-time key and your public key, so it never holds your private key. Only your wallet can open what it writes.</li>
+          <li><b>Keeps secrets out.</b> A recovery phrase or private key is never recorded. Passwords and API keys are blanked out before sealing.</li>
+          <li><b>Stays on your computer.</b> Records go to <code>~/.bwalletx/records</code>. Drop them in <a href="#open">Open saved records</a> to read them.</li>
+          <li><b>You stay in charge.</b> <code>bwalletx record pause</code>, <code>resume</code>, <code>status</code> and <code>off</code>.</li>
+        </ul>
       </div>
     </div>
   </div>
@@ -308,7 +348,9 @@ footer{border-top:1px solid #121317;padding:40px 0 56px;color:var(--dim);font-si
       <li><span class="tag soon">Coming</span><p><b>Write each sealed record to Bitcoin</b>, from your own wallet, for a small network fee.</p></li>
       <li><span class="tag soon">Coming</span><p><b>Your records list</b>, read back from Bitcoin and opened by your wallet.</p></li>
       <li><span class="tag soon">Coming</span><p><b>Record as you go</b> from the bWalletX browser extension, in the AI tools you already use.</p></li>
-      <li><span class="tag soon">Coming</span><p><b>Record from your AI agents and tools</b>, through the bWalletX CLI.</p></li>
+      <li><span class="tag live">Live</span><p><b>Record Claude Code automatically</b>, through the bWalletX CLI, sealed to your key.</p></li>
+      <li><span class="tag live">Live</span><p><b>Open many records at once</b>, a whole session in order.</p></li>
+      <li><span class="tag soon">Coming</span><p><b>Record from Cursor, Codex and other AI tools</b>, the same way.</p></li>
       <li><span class="tag soon">Coming</span><p><b>Show when something was said</b>, without showing what was said.</p></li>
       <li><span class="tag soon">Coming</span><p><b>Share one record</b> with someone you choose.</p></li>
     </ul>
