@@ -1,0 +1,31 @@
+# bRecordX.com
+
+**Licence: [Open BSV License version 4](LICENSE)**, © The Bitcoin Corporation Ltd.
+
+The website for **bRecordX**, brecordx.com: what you ask AI, and what it answers, sealed with your own keys. Part of the bWalletX family, by The Bitcoin Corporation Ltd (company no. 16735102).
+
+## What it does today (stage 1)
+
+- **Seal a record:** paste a question and an AI answer; the connected bWalletX encrypts them over BRC-100 `encrypt` with protocol `[2, 'brecordx']`, counterparty `self` and a fresh `keyID` per record. Nothing is uploaded and there is no server.
+- **Open it again:** `decrypt` with the same protocol and key ID. Only the wallet that sealed it can.
+- **Save the sealed record** as a `.brx.json` file (`{ brecordx: 1, protocolID, keyID, owner, sealedAt, ciphertext }`, base64) and open it later on the page.
+
+Writing records to Bitcoin, the records list, recording from the extension and the CLI, proof of when, and sharing are **Coming** on the page. Move one to Live only when someone can use it.
+
+Note: BRC-42 keys don't include the calling site, so any site that uses protocol `[2, 'brecordx']` derives the same keys. The wallet asks the user before a site uses the protocol.
+
+## Files
+
+- `index.html`: the page (hand-written, no build step). Same shape as bmodelx-site.
+- `record.js`: seal / open / check, exported as `window.bRecordX`, plus the page wiring.
+- `bwx-connect.js` + `@bwalletx/connect@0.9.3`: the Connect bWalletX button (copied from bmodelx-site; its `bwalletx:connected` event also carries the wallet for record.js).
+- `og-brecordx-v1.png`: the share card; source `media-src/og-brecordx.html` (render at 1200x630). Change the file name (v2…) when the card changes.
+- `vercel.json`: CSP, security headers, the theme file's CORS header, www → apex, deploys from `main` only.
+- `.well-known/bwalletx-theme.json`, `robots.txt`, `sitemap.xml`, `llms.txt`.
+- `test/record.test.mjs`: seal/open round trip against a real `ProtoWallet` from @bsv/sdk:
+  `SDK=/path/to/@bsv/sdk/dist/esm/mod.js node test/record.test.mjs`
+
+## Rules for the copy
+
+- Status is honest: a thing is Live only when someone can use it today. Every Coming item stays visible.
+- Never claim we store, read or train on anyone's conversations. We don't see them.

@@ -1,0 +1,341 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>bRecordX · Your AI conversations, sealed with your key</title>
+<meta name="description" content="bRecordX keeps a record of what you ask AI and what it answers, encrypted with your own bWalletX keys so only you can read it back. Today: seal and open records in your browser. Writing them to Bitcoin is next.">
+<link rel="canonical" href="https://brecordx.com/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://brecordx.com/">
+<meta property="og:site_name" content="bRecordX">
+<meta property="og:title" content="bRecordX · Your AI conversations, sealed with your key">
+<meta property="og:description" content="What you ask AI, and what it answers, encrypted with your own bWalletX keys. Only you can read it back.">
+<meta property="og:image" content="https://brecordx.com/og-brecordx-v1.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="bRecordX: Your AI conversations, sealed with your key. A question and an AI answer closing into a gold sealed record, at brecordx.com.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@bWalletX">
+<meta name="twitter:title" content="bRecordX · Your AI conversations, sealed with your key">
+<meta name="twitter:description" content="What you ask AI, and what it answers, encrypted with your own bWalletX keys. Only you can read it back.">
+<meta name="twitter:image" content="https://brecordx.com/og-brecordx-v1.png">
+<meta name="twitter:image:alt" content="bRecordX: Your AI conversations, sealed with your key. A question and an AI answer closing into a gold sealed record, at brecordx.com.">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@500&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#000;--ink:#f4f1e8;--muted:#a9a69c;--dim:#7c7a73;
+  --gold:#f5b800;--gold-hi:#ffd24d;--gold-lo:#c98f00;
+  --ac:#ffd24d;
+  --card:#0d0e11;--edge:#1f2127;--edge-gold:rgba(255,210,77,.28);
+  --grad:linear-gradient(180deg,#ffe58a,#ffd24d 55%,#c98f00);
+  --r:18px;--hf:'Space Grotesk',system-ui,sans-serif;--bf:'IBM Plex Sans',system-ui,sans-serif;--mf:'IBM Plex Mono',ui-monospace,monospace;
+  --ease:cubic-bezier(.2,.8,.2,1);
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+html,body{overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 var(--bf)}
+a{color:var(--gold-hi);text-underline-offset:3px}
+a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid var(--gold-hi);outline-offset:3px;border-radius:8px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 16px}
+h1,h2,h3,h4{font-family:var(--hf);letter-spacing:-.025em;margin:0;text-wrap:balance}
+p{text-wrap:pretty}
+.gold{color:var(--gold-hi)}
+.sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.skip{position:absolute;left:-999px;top:8px;z-index:9;background:var(--gold);color:#000;padding:8px 14px;border-radius:8px;font-weight:600}
+.skip:focus{left:8px}
+[hidden]{display:none!important}
+
+.nav{display:flex;align-items:center;justify-content:space-between;gap:12px;height:68px}
+.brand{display:flex;align-items:center;gap:10px;color:var(--ink);text-decoration:none;font:700 21px/1 var(--hf);letter-spacing:-.02em}
+.brand img{display:block}
+.xw{color:var(--ac)}
+.nav-links{display:flex;gap:22px;align-items:center}
+.nav-links a{color:var(--muted);text-decoration:none;font-size:15px}
+.nav-links a:hover{color:var(--ink)}
+@media (max-width:760px){.nav-links .hide-s{display:none}}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 22px;border-radius:999px;font:600 16px/1 var(--hf);text-decoration:none;border:0;cursor:pointer;transition:transform .16s var(--ease),box-shadow .16s var(--ease),border-color .16s}
+.btn-gold{background:var(--grad);color:#000;box-shadow:0 0 0 1px rgba(255,210,77,.35),0 10px 30px -10px rgba(245,184,0,.6),inset 0 1px 0 rgba(255,255,255,.5)}
+.btn-gold:hover{transform:translateY(-1px);box-shadow:0 0 0 1px rgba(255,210,77,.5),0 14px 36px -10px rgba(245,184,0,.75),inset 0 1px 0 rgba(255,255,255,.5)}
+.btn-gold:active{transform:none}
+.btn-gold:disabled{opacity:.6;cursor:wait;transform:none}
+.btn-ghost{color:var(--ink);background:transparent;border:1px solid var(--edge)}
+.btn-ghost:hover{border-color:var(--edge-gold)}
+.btn-sm{min-height:40px;padding:0 16px;font-size:15px}
+
+/* Hero */
+.hero{position:relative;isolation:isolate;display:grid;grid-template-columns:1.05fr .95fr;gap:48px;align-items:center;padding:56px 16px 88px}
+.hero::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:repeating-linear-gradient(0deg,transparent 0 39px,rgba(255,210,77,.06) 39px 40px);-webkit-mask-image:radial-gradient(70% 80% at 85% 45%,#000,transparent);mask-image:radial-gradient(70% 80% at 85% 45%,#000,transparent)}
+.eyebrow{font:500 13px/1.4 var(--hf);letter-spacing:.14em;text-transform:uppercase;color:var(--dim);margin:0 0 20px}
+.hero h1{font-size:clamp(60px,10vw,124px);line-height:.96;letter-spacing:-.045em;font-weight:700}
+.hero h1 .hbl{display:inline-block;height:.95em;width:auto;vertical-align:-.03em;margin-right:.04em}
+.hero .tagline{margin:22px 0 0;font:600 clamp(26px,3.4vw,36px)/1.15 var(--hf);letter-spacing:-.025em;max-width:560px}
+.hero .tagline span{color:var(--gold-hi)}
+.lede{font-size:18px;color:var(--muted);max-width:540px;margin:18px 0 32px}
+.ctas{display:flex;flex-wrap:wrap;gap:12px}
+.hint{margin:18px 0 0;font-size:14px;color:var(--dim);max-width:520px}
+@media (max-width:900px){.hero{grid-template-columns:1fr;gap:28px;padding:28px 16px 64px}}
+
+/* Hero picture: a question and an answer fold into one sealed record (CSS only, loops) */
+.stage{position:relative;justify-self:center;width:100%;max-width:440px;aspect-ratio:1/1}
+.stage::before{content:"";position:absolute;inset:4%;z-index:-1;background:radial-gradient(closest-side,rgba(245,184,0,.2),transparent 72%)}
+.bub{position:absolute;max-width:74%;padding:14px 16px;border-radius:18px;font:500 15px/1.4 var(--bf);border:1px solid var(--edge);background:var(--card);color:var(--ink);animation:fold 9s var(--ease) infinite}
+.bub small{display:block;font:600 11px/1 var(--hf);letter-spacing:.1em;text-transform:uppercase;color:var(--dim);margin-bottom:7px}
+.bub.q{left:2%;top:9%;border-bottom-left-radius:6px}
+.bub.a{right:2%;top:33%;border-color:var(--edge-gold);border-bottom-right-radius:6px;animation-delay:.25s}
+.seal{position:absolute;left:50%;bottom:7%;width:min(330px,84%);transform:translateX(-50%);padding:18px 18px 16px;border-radius:18px;background:linear-gradient(160deg,#16130a,#0b0b0c 70%);border:1px solid rgba(255,210,77,.55);box-shadow:0 20px 50px -20px rgba(245,184,0,.55);animation:sealin 9s var(--ease) infinite}
+.seal .top{display:flex;align-items:center;gap:10px;font:600 15px/1 var(--hf)}
+.seal .top svg{width:22px;height:22px;flex:none}
+.seal .hex{margin:12px 0 0;font:500 12px/1.5 var(--mf);color:#b8a568;word-break:break-all;opacity:.85}
+.seal .who{margin:10px 0 0;font:500 12px/1 var(--mf);color:var(--dim)}
+@keyframes fold{0%,6%{opacity:0;transform:translateY(10px)}14%,52%{opacity:1;transform:none}64%,100%{opacity:0;transform:translateY(70px) scale(.85)}}
+@keyframes sealin{0%,56%{opacity:0;transform:translate(-50%,16px)}66%,94%{opacity:1;transform:translate(-50%,0)}100%{opacity:0;transform:translate(-50%,0)}}
+@media (max-width:900px){.stage{max-width:360px}}
+@media (prefers-reduced-motion:reduce){.bub,.seal{animation:none}.bub{opacity:1}html{scroll-behavior:auto}}
+
+section{padding:88px 0;border-top:1px solid #121317;scroll-margin-top:8px}
+.kicker{font:500 13px/1 var(--hf);letter-spacing:.14em;text-transform:uppercase;color:var(--gold);margin:0 0 16px}
+h2{font-size:clamp(32px,5vw,52px);line-height:1.04;max-width:780px}
+.sub{color:var(--muted);font-size:18px;max-width:660px;margin:18px 0 0}
+.local{display:flex;gap:10px;align-items:flex-start;margin:14px 0 0;color:var(--ink);font-size:15px;max-width:660px}
+.local svg{flex:none;width:18px;height:18px;margin-top:3px}
+.tag{display:inline-block;font:600 11px/1 var(--hf);letter-spacing:.06em;text-transform:uppercase;padding:5px 9px;border-radius:999px;white-space:nowrap}
+.tag.live{background:var(--gold);color:#000}
+.tag.soon{border:1px solid #4a4840;color:var(--muted)}
+
+/* Recorder */
+.tool{margin-top:36px;display:grid;grid-template-columns:1.1fr .9fr;gap:20px;align-items:start}
+@media (max-width:900px){.tool{grid-template-columns:1fr}}
+.panelc{background:var(--card);border:1px solid var(--edge);border-radius:24px;padding:22px}
+.panelc h3{font-size:22px;margin:0 0 4px}
+.panelc .pd{margin:0 0 18px;color:var(--muted);font-size:15px}
+label{display:block;font:600 14px/1.3 var(--hf);margin:0 0 7px;color:var(--ink)}
+.field{margin:0 0 16px}
+textarea,select{width:100%;background:#07080a;color:var(--ink);border:1px solid var(--edge);border-radius:14px;padding:12px 14px;font:15px/1.5 var(--bf)}
+textarea{min-height:110px;resize:vertical}
+textarea:focus,select:focus{border-color:var(--edge-gold)}
+select{min-height:46px;appearance:none;background-image:linear-gradient(45deg,transparent 50%,#a9a69c 50%),linear-gradient(135deg,#a9a69c 50%,transparent 50%);background-position:calc(100% - 20px) 50%,calc(100% - 15px) 50%;background-size:5px 5px;background-repeat:no-repeat}
+.who{margin:12px 0 0;font:500 13px/1.3 var(--mf);color:var(--dim);min-height:1em}
+.msg{margin:14px 0 0;padding:12px 14px;border-radius:12px;color:#ffb4a8;background:rgba(255,90,79,.06);font-size:15px}
+.sealed{margin-top:18px;padding:18px;border-radius:18px;background:linear-gradient(160deg,#16130a,#0b0b0c 70%);border:1px solid rgba(255,210,77,.5)}
+.sealed .top{display:flex;align-items:center;gap:10px;font:600 17px/1.2 var(--hf)}
+.sealed .top svg{width:22px;height:22px;flex:none}
+.kv{display:grid;grid-template-columns:max-content 1fr;gap:6px 14px;margin:14px 0 0;font-size:14px}
+.kv dt{color:var(--dim)}
+.kv dd{margin:0;font:500 13px/1.5 var(--mf);color:var(--ink);word-break:break-all}
+.bytes{margin:12px 0 0;font:500 12px/1.5 var(--mf);color:#b8a568;word-break:break-all;max-height:90px;overflow:hidden}
+.sealed .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.drop{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;padding:28px 18px;border:1.5px dashed #3a3a3a;border-radius:16px;transition:border-color .16s,background .16s}
+.drop.over{border-color:var(--gold-hi);background:rgba(255,210,77,.05)}
+.drop p{margin:0;color:var(--muted);font-size:15px}
+.pick{position:relative}
+.pick input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer;font-size:0}
+.pick:focus-within{outline:2px solid var(--gold-hi);outline-offset:3px}
+.opened{margin-top:18px;display:grid;gap:10px}
+.opened .meta{font:500 13px/1.3 var(--mf);color:var(--dim)}
+.line{padding:14px 16px;border-radius:16px;background:#07080a;border:1px solid var(--edge);white-space:pre-wrap;word-break:break-word;font-size:15px}
+.line small{display:block;font:600 11px/1 var(--hf);letter-spacing:.1em;text-transform:uppercase;color:var(--dim);margin-bottom:8px}
+.line.a{border-color:var(--edge-gold)}
+
+/* How it works */
+.steps{list-style:none;margin:40px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:14px;counter-reset:s}
+@media (max-width:860px){.steps{grid-template-columns:1fr}}
+.steps li{padding:20px;border:1px solid var(--edge);border-radius:18px;background:var(--card);counter-increment:s}
+.steps li::before{content:"0" counter(s);display:block;font:600 13px/1 var(--mf);color:var(--gold);margin-bottom:12px}
+.steps b{display:block;font:600 18px/1.3 var(--hf)}
+.steps p{margin:6px 0 0;color:var(--muted);font-size:15px}
+.note{margin:32px 0 0;padding:20px 22px;border-left:2px solid var(--gold);background:linear-gradient(90deg,rgba(245,184,0,.08),transparent);border-radius:0 12px 12px 0;color:var(--muted);max-width:780px}
+.note b{display:block;color:var(--ink);font:600 17px/1.3 var(--hf);margin-bottom:4px}
+
+/* Status */
+.status{list-style:none;padding:0;margin:40px 0 0;max-width:820px;border-top:1px solid var(--edge)}
+.status li{display:grid;grid-template-columns:84px 1fr;gap:16px;padding:16px 0;border-bottom:1px solid var(--edge);align-items:start}
+.status li .tag{justify-self:start;margin-top:4px}
+.status li p{margin:0;color:var(--muted)}
+.status li p b{color:var(--ink);font-weight:500}
+
+footer{border-top:1px solid #121317;padding:40px 0 56px;color:var(--dim);font-size:14px}
+.foot{display:flex;flex-wrap:wrap;gap:16px 28px;justify-content:space-between;align-items:center}
+.foot nav{display:flex;flex-wrap:wrap;gap:14px 18px}
+.foot nav a{color:var(--muted);text-decoration:none}
+.foot nav a:hover{color:var(--ink)}
+.disclose{margin:24px 0 0;color:var(--dim);font-size:13px;max-width:760px}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<!-- Part of bWalletX strip (shared snippet, same on every bWalletX product site; source: bwalletx-site/brand/part-of-bwalletx.html) -->
+<style>
+.bwx-strip{background:#0a0a0b;border-bottom:1px solid rgba(255,210,77,.16);font:500 13px/1 'IBM Plex Sans',system-ui,-apple-system,sans-serif}
+.bwx-strip a{display:flex;align-items:center;justify-content:center;gap:8px;min-height:36px;padding:0 16px;color:#cfcabd;text-decoration:none;letter-spacing:.01em}
+.bwx-strip svg{width:12px;height:16px;flex:none;display:block}
+.bwx-strip b{color:#ffd24d;font-weight:600}
+.bwx-strip .bwx-go{color:#7c7a73;transition:transform .16s cubic-bezier(.2,.8,.2,1),color .16s}
+.bwx-strip a:hover{color:#f4f1e8}
+.bwx-strip a:hover .bwx-go{color:#ffd24d;transform:translateX(2px)}
+.bwx-strip a:focus-visible{outline:2px solid #ffd24d;outline-offset:-4px;border-radius:8px}
+@media (prefers-reduced-motion:reduce){.bwx-strip .bwx-go{transition:none}}
+</style>
+<aside class="bwx-strip" aria-label="bWalletX"><a href="https://bwalletx.com"><svg viewBox="23 8 74 100" aria-hidden="true" focusable="false"><defs><linearGradient id="bwx-g" gradientUnits="userSpaceOnUse" x1="0" y1="12" x2="0" y2="105"><stop offset="0" stop-color="#FFE58A"/><stop offset=".55" stop-color="#FFD24D"/><stop offset="1" stop-color="#C98F00"/></linearGradient></defs><path fill="url(#bwx-g)" d="M45 12V72H27V30Z M27 72a33 33 0 1 1 66 0a33 33 0 1 1-66 0Z M45 72a15 15 0 1 0 30 0a15 15 0 1 0-30 0Z"/></svg><span>Part of <b>bWalletX</b></span><span class="bwx-go" aria-hidden="true">&rarr;</span></a></aside>
+<!-- /Part of bWalletX strip -->
+<header class="wrap nav">
+  <a class="brand" href="/" aria-label="bRecordX home"><img src="/logo.svg" alt="" width="22" height="30"><span><span class="sr">b</span>Record<span class="xw">X</span></span></a>
+  <nav class="nav-links" aria-label="Main">
+    <a class="hide-s" href="#try">Try it</a>
+    <a class="hide-s" href="#how">How it works</a>
+    <a class="hide-s" href="#status">Status</a>
+    <span data-bwx-connect></span>
+  </nav>
+</header>
+
+<main id="main">
+<div class="wrap hero">
+  <div>
+    <p class="eyebrow">AI conversations · in your keeping</p>
+    <h1><img class="hbl" src="/logo.svg" alt=""><span class="sr">b</span>Record<span class="xw">X</span></h1>
+    <p class="tagline">What you ask AI, <span>sealed with your key.</span></p>
+    <p class="lede">bRecordX keeps a record of what you ask AI and what it answers. Each record is encrypted with your own bWalletX keys, so only you can read it back.</p>
+    <div class="ctas">
+      <a class="btn btn-gold" href="#try">Seal a record</a>
+      <a class="btn btn-ghost" href="https://bwalletx.com/get">Get bWalletX</a>
+    </div>
+    <p class="hint">Today you can seal and open records here, in your browser. Writing them to Bitcoin is next: see Status.</p>
+  </div>
+  <div class="stage" role="img" aria-label="A question and an AI answer fold into one gold sealed record, opened only by your key.">
+    <div class="bub q"><small>You asked</small>Draft a polite note to my landlord about the boiler.</div>
+    <div class="bub a"><small>AI answered</small>Here's a short, friendly note you could send…</div>
+    <div class="seal">
+      <div class="top"><svg viewBox="0 0 24 24" fill="none" stroke="#ffd24d" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Sealed with your key</div>
+      <p class="hex">8f3a c91e 07d2 4b6f e1a0 59cc 2d7e 93b4 0af1 6e28 b7c5 d0e9 3f14 a826</p>
+      <p class="who">Only your bWalletX can open it</p>
+    </div>
+  </div>
+</div>
+
+<section id="try">
+  <div class="wrap">
+    <p class="kicker">Try it</p>
+    <h2>Seal one conversation, <span class="gold">then open it again.</span></h2>
+    <p class="sub">Paste what you asked and what the AI answered. Your bWalletX encrypts it with a key made just for this record.</p>
+    <p class="local"><svg viewBox="0 0 24 24" fill="none" stroke="#ffd24d" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>Nothing is uploaded. The record is sealed in your wallet and stays on this page until you save it.</span></p>
+
+    <div class="tool">
+      <div class="panelc">
+        <h3>Seal a record</h3>
+        <p class="pd">Your wallet asks first, then seals it.</p>
+        <form id="rec" autocomplete="off">
+          <div class="field">
+            <label for="tool">Which AI</label>
+            <select id="tool">
+              <option>ChatGPT</option><option>Claude</option><option>Gemini</option><option>Grok</option><option>Copilot</option><option>Other</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="asked">What you asked</label>
+            <textarea id="asked" placeholder="Paste your question or prompt"></textarea>
+          </div>
+          <div class="field">
+            <label for="answered">What it answered</label>
+            <textarea id="answered" placeholder="Paste the AI's answer"></textarea>
+          </div>
+          <button class="btn btn-gold" id="seal" type="submit">Seal it with my bWalletX</button>
+          <p class="who" id="who" aria-live="polite"></p>
+          <p class="msg" id="recMsg" role="alert" hidden></p>
+        </form>
+
+        <div class="sealed" id="sealedBox" hidden>
+          <div class="top"><svg viewBox="0 0 24 24" fill="none" stroke="#ffd24d" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Sealed. Only your wallet can open it.</div>
+          <dl class="kv">
+            <dt>Sealed by</dt><dd id="sOwner"></dd>
+            <dt>Record key</dt><dd id="sKey"></dd>
+            <dt>Size</dt><dd id="sSize"></dd>
+          </dl>
+          <p class="bytes" id="sBytes" aria-label="The sealed bytes"></p>
+          <div class="acts">
+            <button class="btn btn-gold btn-sm" type="button" id="openNow">Open it again</button>
+            <button class="btn btn-ghost btn-sm" type="button" id="save">Save the sealed record</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="panelc">
+        <h3>Open a saved record</h3>
+        <p class="pd">Drop a .brx.json file you saved here. Only the wallet that sealed it can open it.</p>
+        <div class="drop" id="drop">
+          <p>Drop your sealed record here</p>
+          <span class="btn btn-ghost btn-sm pick">Choose a file<input id="file" type="file" accept=".json,application/json" aria-label="Choose a sealed bRecordX record"></span>
+        </div>
+        <p class="msg" id="openMsg" role="alert" hidden></p>
+        <div class="opened" id="opened" hidden>
+          <p class="meta"><span id="oTool"></span> · <span id="oAt"></span></p>
+          <div class="line"><small>You asked</small><span id="oAsked"></span></div>
+          <div class="line a"><small>It answered</small><span id="oAnswered"></span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="how">
+  <div class="wrap">
+    <p class="kicker">How it works</p>
+    <h2>Your words, <span class="gold">your keys.</span></h2>
+    <ol class="steps">
+      <li><b>You talk to AI</b><p>Ask anything, in any AI tool you like.</p></li>
+      <li><b>Your wallet seals it</b><p>bWalletX encrypts the question and the answer with a key made from your own keys, one key per record.</p></li>
+      <li><b>Only you can read it back</b><p>bRecordX never sees your words. To open a record, your wallet has to say yes.</p></li>
+    </ol>
+    <div class="note"><b>Why keep a record?</b>So you can find what you asked and what you were told, show when it was said, and keep your own history instead of leaving it only with the AI company.</div>
+  </div>
+</section>
+
+<section id="status">
+  <div class="wrap">
+    <p class="kicker">Status</p>
+    <h2>What works today, and what's next.</h2>
+    <p class="sub">Items move to Live when you can use them.</p>
+    <ul class="status">
+      <li><span class="tag live">Live</span><p><b>Seal a conversation</b> with your bWalletX keys, here in your browser.</p></li>
+      <li><span class="tag live">Live</span><p><b>Open it again</b>: only the wallet that sealed it can.</p></li>
+      <li><span class="tag live">Live</span><p><b>Save the sealed record</b> as a file you keep.</p></li>
+      <li><span class="tag soon">Coming</span><p><b>Write each sealed record to Bitcoin</b>, from your own wallet, for a small network fee.</p></li>
+      <li><span class="tag soon">Coming</span><p><b>Your records list</b>, read back from Bitcoin and opened by your wallet.</p></li>
+      <li><span class="tag soon">Coming</span><p><b>Record as you go</b> from the bWalletX browser extension, in the AI tools you already use.</p></li>
+      <li><span class="tag soon">Coming</span><p><b>Record from your AI agents and tools</b>, through the bWalletX CLI.</p></li>
+      <li><span class="tag soon">Coming</span><p><b>Show when something was said</b>, without showing what was said.</p></li>
+      <li><span class="tag soon">Coming</span><p><b>Share one record</b> with someone you choose.</p></li>
+    </ul>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="foot">
+      <a class="brand" href="/"><img src="/logo.svg" alt="" width="18" height="24"><span><span class="sr">b</span>Record<span class="xw">X</span></span></a>
+      <nav aria-label="Footer">
+        <a href="https://bwalletx.com">bWalletX</a>
+        <a href="https://www.bchatx.com">bChatX</a>
+        <a href="https://bdrivex.com">bDriveX</a>
+        <a href="https://bwriterx.com">bWriterX</a>
+        <a href="https://bwalletx.com/b-family">The b family</a>
+        <a href="https://bwalletx.com/privacy">Privacy</a>
+        <a href="https://bwalletx.com/terms">Terms</a>
+      </nav>
+      <span>By The Bitcoin Corporation Ltd.</span>
+    </div>
+    <p class="disclose">bRecordX is run by The Bitcoin Corporation Ltd, registered in England and Wales no. 16735102, Flat 6, 315 Barking Road, London E13 8EE. Part of the bWalletX family.</p>
+  </div>
+</footer>
+<script src="/record.js"></script>
+<script src="https://unpkg.com/@bwalletx/connect@0.9.3/dist/bwalletx-connect.global.js" integrity="sha384-OKchoQxqhSS79KTOFRhBESZkvCpVjxLscnbyvsAKfUqJCKzjvO/bimYKypvujCV9" crossorigin="anonymous"></script>
+<script src="/bwx-connect.js"></script>
+</body>
+</html>

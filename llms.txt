@@ -1,0 +1,21 @@
+# bRecordX
+
+> bRecordX (brecordx.com): what you ask AI, and what it answers, sealed with your own keys. Each record is encrypted with the user's bWalletX keys (BRC-100 encrypt, protocol [2, "brecordx"], counterparty self, one key ID per record), so only the wallet that sealed it can read it back. bRecordX never sees the words: sealing and opening happen in the user's wallet.
+
+## What works today
+
+- [Seal a record](https://brecordx.com/#try): paste a question and an AI answer, connect bWalletX, and the wallet encrypts them. Nothing is uploaded.
+- Open it again: only the wallet that sealed it can decrypt it.
+- Save the sealed record as a .brx.json file, and open a saved file later on the same page.
+
+## Coming (not live)
+
+- Writing each sealed record to Bitcoin from the user's own wallet, for a small network fee.
+- A records list read back from Bitcoin.
+- Recording as you go from the bWalletX browser extension, and from AI agents and tools through the bWalletX CLI.
+- Showing when something was said without showing what was said.
+- Sharing one record with a chosen person.
+
+## About
+
+bRecordX is part of the bWalletX family, run by The Bitcoin Corporation Ltd (England and Wales, company no. 16735102). Get bWalletX: https://bwalletx.com/get
