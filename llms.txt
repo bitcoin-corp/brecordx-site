@@ -7,7 +7,7 @@
 - [Seal a record](https://brecordx.com/#try): paste a question and an AI answer, connect bWalletX, and the wallet encrypts them. Nothing is uploaded.
 - Open it again: only the wallet that sealed it can decrypt it.
 - Save the sealed record as a .brx.json file, and open saved files later on the same page (many at once).
-- [Record Claude Code automatically](https://brecordx.com/#claude-code): `npm i -g bwalletx && bwalletx record on --to <identity key>`. A Claude Code Stop hook seals each turn (what was asked, what was answered) to the user's identity key with a one-time sender key, so the recorder never holds the user's private key. Recovery phrases and private keys are refused; passwords and API keys are blanked out. Records stay in ~/.bwalletx/records. `bwalletx record pause | resume | status | off`.
+- [Record Claude Code automatically](https://brecordx.com/#claude-code): `npm i -g bwalletx && bwalletx record on --to <identity key>`. A Claude Code Stop hook seals each turn (what was asked, what was answered) to the user's identity key with a one-time sender key, so the recorder never holds the user's private key. A turn containing a recovery phrase or private key is skipped; API keys, tokens and passwords set in config are blanked out. Records stay in ~/.bwalletx/records. Takes effect in the next Claude Code session (or after /hooks in an open one). `bwalletx record pause | resume | status | off`.
 
 ## Coming (not live)
 

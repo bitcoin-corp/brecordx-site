@@ -309,13 +309,14 @@ footer{border-top:1px solid #121317;padding:40px 0 56px;color:var(--dim);font-si
         <p class="pd">Needs Node.js. Run this once.</p>
         <p class="cmd"><code id="setupCmd">npm i -g bwalletx &amp;&amp; bwalletx record on --to <span class="k" id="setupKey">&lt;your identity key&gt;</span></code><button class="btn btn-ghost btn-sm" type="button" id="copySetup">Copy</button></p>
         <p class="hint2" id="setupHint">Connect bWalletX above and your identity key fills in here.</p>
+        <p class="pd">It starts with your next Claude Code session. In a session that is already open, type <code>/hooks</code> once.</p>
       </div>
       <div class="panelc">
         <h3>What it does</h3>
         <ul>
           <li><b>Seals each turn to your key.</b> The recorder uses a one-time key and your public key, so it never holds your private key. Only your wallet can open what it writes.</li>
-          <li><b>Keeps secrets out.</b> A recovery phrase or private key is never recorded. Passwords and API keys are blanked out before sealing.</li>
-          <li><b>Stays on your computer.</b> Records go to <code>~/.bwalletx/records</code>. Drop them in <a href="#open">Open saved records</a> to read them.</li>
+          <li><b>Keeps secrets out.</b> A turn that contains a recovery phrase or private key is skipped, never recorded. API keys, tokens and passwords set in config (like <code>PASSWORD=…</code>) are blanked out before sealing.</li>
+          <li><b>Stays on your computer.</b> Records go to <code>~/.bwalletx/records</code>. Drop them in <a href="#open">Open saved records</a> to read them. On a Mac the folder is hidden: run <code>open ~/.bwalletx/records</code> and drag the files in, or press Cmd-Shift-. in the file picker.</li>
           <li><b>You stay in charge.</b> <code>bwalletx record pause</code>, <code>resume</code>, <code>status</code> and <code>off</code>.</li>
         </ul>
       </div>
