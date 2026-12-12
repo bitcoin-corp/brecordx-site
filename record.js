@@ -187,6 +187,7 @@
       $('sBytes').textContent = sealed.ciphertext.slice(0, 220) + (sealed.ciphertext.length > 220 ? '…' : '');
       $('sealedBox').hidden = false;
       $('opened').hidden = true;
+      document.dispatchEvent(new CustomEvent('brecordx:sealed', { detail: { env: sealed } }));
       $('sealedBox').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     } catch (e) {
       say($('recMsg'), why(e));
@@ -354,6 +355,31 @@
   };
   $('save').addEventListener('click', () => sealed && download(sealed, 'brecordx-'));
 
+  /** Open sealed envelopes with the wallet and show them. A refusal stops the rest. Tells drive.js what opened. */
+  const openEnvelopes = async (records, opts = {}) => {
+    const bodies = [];
+    const notes = [];
+    if (records.length) {
+      try {
+        const w = await needWallet();
+        for (const x of records) {
+          if (x.owner && key && x.owner !== key) {
+            notes.push('One record was sealed for another wallet (' + short(x.owner) + '). Only that wallet can open it.');
+            continue;
+          }
+          bodies.push({ body: await open(w, x), env: x });
+        }
+      } catch (e) {
+        notes.push(why(e).replace('sealed', 'opened'));
+      }
+    }
+    show(bodies);
+    document.dispatchEvent(new CustomEvent('brecordx:opened', { detail: { envs: bodies.map((b) => b.env), fromDrive: !!opts.fromDrive } }));
+    return { bodies, notes: [...new Set(notes)] };
+  };
+  /* For drive.js (bDriveX): the same wallet, key and opener as this page. */
+  window.bRecordXPage = { needWallet, key: () => key, openEnvelopes };
+
   const MAX_FILES = 200;
   /** Open one or many saved .brx.json files. Your wallet asks first; a refusal stops the rest. */
   const openFiles = async (list) => {
@@ -377,22 +403,8 @@
         notes.push(file.name + ': not a bRecordX record.');
       }
     }
-    const bodies = [];
-    if (records.length) {
-      try {
-        const w = await needWallet();
-        for (const x of records) {
-          if (x.owner && key && x.owner !== key) {
-            notes.push('One record was sealed for another wallet (' + short(x.owner) + '). Only that wallet can open it.');
-            continue;
-          }
-          bodies.push({ body: await open(w, x), env: x });
-        }
-      } catch (e) {
-        notes.push(why(e).replace('sealed', 'opened'));
-      }
-    }
-    show(bodies);
+    const { bodies, notes: more } = await openEnvelopes(records);
+    notes.push(...more);
     if (bodies.length && records.length > 1) notes.unshift('Opened ' + bodies.length + ' of ' + files.length + '.');
     const uniq = [...new Set(notes)];
     if (uniq.length) say($('openMsg'), uniq.slice(0, 6).join(' ') + (uniq.length > 6 ? ' …' : ''), bodies.length ? 'ok' : '');
