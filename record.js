@@ -78,7 +78,28 @@
     return body;
   }
 
-  window.bRecordX = { seal, open, check, isKey, PROTOCOL, MAX_BYTES };
+  /** Seal an opened record's body again, for `recipient` (their identity key). Their wallet opens it with
+      counterparty = sender (your identity key), so only the two of you can read this copy. */
+  async function share(wallet, myKey, recipient, body, now = new Date()) {
+    if (!isKey(recipient)) throw new Error('That is not an identity key.');
+    if (!isKey(myKey)) throw new Error('Connect bWalletX first.');
+    if (recipient.toLowerCase() === myKey.toLowerCase()) throw new Error('That is your own key. Share with someone else.');
+    const plaintext = Array.from(enc.encode(JSON.stringify(body)));
+    if (plaintext.length > MAX_BYTES) throw new Error('That record is too long to share (200 KB at most).');
+    const keyID = newKeyID();
+    const { ciphertext } = await wallet.encrypt({ plaintext, protocolID: PROTOCOL, keyID, counterparty: recipient });
+    return {
+      brecordx: 1,
+      protocolID: PROTOCOL,
+      keyID,
+      owner: recipient,
+      sender: myKey,
+      sealedAt: now.toISOString(),
+      ciphertext: b64(ciphertext),
+    };
+  }
+
+  window.bRecordX = { seal, open, share, check, isKey, PROTOCOL, MAX_BYTES };
   if (typeof document === 'undefined' || !document.getElementById('rec')) return;
 
   /* ---------- the page ---------- */
@@ -175,14 +196,108 @@
     }
   });
 
-  /** Show opened records, oldest first (a session reads top to bottom). */
-  const show = (bodies) => {
+  /* $handle lookups for identity keys (public, CORS-open), cached per page. */
+  const handles = new Map();
+  const handleOf = (k) => {
+    if (!handles.has(k))
+      handles.set(
+        k,
+        fetch('https://pay.bwallet.space/api/paymail/lookup?key=' + encodeURIComponent(k))
+          .then((r) => (r.ok ? r.json() : null))
+          .then((j) => (j && typeof j.paymail === 'string' ? '$' + j.paymail.split('@')[0] : null))
+          .catch(() => null),
+      );
+    return handles.get(k);
+  };
+  /* "$boase", "boase", "boase@bwalletx.com" or an identity key -> the identity key. */
+  const keyFor = async (input) => {
+    const v = String(input || '').trim();
+    if (isKey(v)) return { key: v, label: short(v) };
+    const m = /^\$?([a-z0-9][a-z0-9._-]{0,63})(?:@bwalletx\.com)?$/i.exec(v);
+    if (!m) throw new Error('Type their $handle (like $boase) or their identity key.');
+    const r = await fetch('https://pay.bwallet.space/api/paymail/id/' + encodeURIComponent(m[1].toLowerCase()) + '@bwalletx.com').catch(() => null);
+    const j = r && r.ok ? await r.json().catch(() => null) : null;
+    if (!j || !isKey(j.pubkey)) throw new Error('No bWalletX found for $' + m[1] + '.');
+    return { key: j.pubkey, label: '$' + m[1].toLowerCase() };
+  };
+
+  /* Where a record came from. Sealed with 'self': only your wallet could have made it. Sealed by another key: that key
+     made it. A known $handle means someone shared it; an unknown one is usually your recorder, but anyone who knows
+     your public key can seal a record to you, so it is labelled as such. */
+  const from = (env, el) => {
+    if (!env.sender) {
+      el.textContent = 'Sealed by your own wallet.';
+      el.className = 'from mine';
+      return;
+    }
+    el.textContent = 'Sealed to you by key ' + short(env.sender) + '. Your Claude Code recorder makes these, but so could anyone who knows your public key: trust it only if it came from your own computer.';
+    el.className = 'from warn';
+    handleOf(env.sender).then((h) => {
+      if (h) {
+        el.textContent = 'Shared with you by ' + h + ' (' + short(env.sender) + ').';
+        el.className = 'from';
+      }
+    });
+  };
+
+  const shareBox = (body) => {
+    const row = document.createElement('div');
+    row.className = 'share';
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'btn btn-ghost btn-sm';
+    btn.textContent = 'Share this record';
+    row.appendChild(btn);
+    btn.addEventListener(
+      'click',
+      () => {
+        btn.remove();
+        const input = document.createElement('input');
+        input.placeholder = '$handle or identity key';
+        input.setAttribute('aria-label', 'Who to share it with: their $handle or identity key');
+        input.autocomplete = 'off';
+        input.spellcheck = false;
+        const go = document.createElement('button');
+        go.type = 'button';
+        go.className = 'btn btn-gold btn-sm';
+        go.textContent = 'Seal a copy for them';
+        const msg = document.createElement('p');
+        msg.className = 'msg';
+        msg.hidden = true;
+        msg.setAttribute('role', 'status');
+        row.append(input, go, msg);
+        input.focus();
+        const run = async () => {
+          go.disabled = true;
+          say(msg, '');
+          try {
+            const to = await keyFor(input.value);
+            const w = await needWallet();
+            const env = await share(w, key, to.key, body);
+            download(env, 'brecordx-for-' + to.label.replace(/[^a-z0-9]/gi, '').slice(0, 20) + '-');
+            say(msg, 'Sealed for ' + to.label + '. Send them the file that just downloaded: only their bWalletX can open it.', 'ok');
+          } catch (e) {
+            say(msg, why(e).replace('nothing was sealed', 'nothing was shared'));
+          } finally {
+            go.disabled = false;
+          }
+        };
+        go.addEventListener('click', run);
+        input.addEventListener('keydown', (e) => e.key === 'Enter' && (e.preventDefault(), run()));
+      },
+      { once: true },
+    );
+    return row;
+  };
+
+  /** Show opened records, oldest first (a session reads top to bottom). items: [{ body, env }] */
+  const show = (items) => {
     const box = $('opened');
     box.textContent = '';
-    bodies
+    items
       .slice()
-      .sort((a, b) => String(a.at).localeCompare(String(b.at)))
-      .forEach((body) => {
+      .sort((a, b) => String(a.body.at).localeCompare(String(b.body.at)))
+      .forEach(({ body, env }) => {
         const item = document.createElement('article');
         item.className = 'rec';
         const meta = document.createElement('p');
@@ -209,32 +324,35 @@
           r.textContent = 'Some secrets (keys, passwords) were blanked out before this was sealed.';
           item.appendChild(r);
         }
+        const f = document.createElement('p');
+        from(env, f);
+        item.append(f, shareBox(body));
         box.appendChild(item);
       });
-    box.hidden = !bodies.length;
-    if (bodies.length) box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    box.hidden = !items.length;
+    if (items.length) box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   };
 
   $('openNow').addEventListener('click', async () => {
     if (!sealed) return;
     try {
-      show([await open(await needWallet(), sealed)]);
+      show([{ body: await open(await needWallet(), sealed), env: sealed }]);
     } catch (e) {
       say($('recMsg'), why(e));
     }
   });
 
-  $('save').addEventListener('click', () => {
-    if (!sealed) return;
-    const blob = new Blob([JSON.stringify(sealed, null, 2)], { type: 'application/json' });
+  const download = (env, prefix) => {
+    const blob = new Blob([JSON.stringify(env, null, 2)], { type: 'application/json' });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
-    a.download = 'brecordx-' + sealed.sealedAt.slice(0, 10) + '-' + sealed.keyID.slice(-6) + '.brx.json';
+    a.download = prefix + env.sealedAt.slice(0, 10) + '-' + env.keyID.slice(-6) + '.brx.json';
     document.body.appendChild(a);
     a.click();
     a.remove();
     setTimeout(() => URL.revokeObjectURL(a.href), 5000);
-  });
+  };
+  $('save').addEventListener('click', () => sealed && download(sealed, 'brecordx-'));
 
   const MAX_FILES = 200;
   /** Open one or many saved .brx.json files. Your wallet asks first; a refusal stops the rest. */
@@ -268,7 +386,7 @@
             notes.push('One record was sealed for another wallet (' + short(x.owner) + '). Only that wallet can open it.');
             continue;
           }
-          bodies.push(await open(w, x));
+          bodies.push({ body: await open(w, x), env: x });
         }
       } catch (e) {
         notes.push(why(e).replace('sealed', 'opened'));
