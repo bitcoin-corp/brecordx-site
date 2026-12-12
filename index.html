@@ -140,6 +140,9 @@ select{min-height:46px;appearance:none;background-image:linear-gradient(45deg,tr
 .pick input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer;font-size:0}
 .pick:focus-within{outline:2px solid var(--gold-hi);outline-offset:3px}
 .opened{margin-top:18px;display:grid;gap:10px}
+.opened-acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.drive-row{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin:0 0 14px}
+.drive-row span{color:var(--muted);font-size:14px}
 .opened .meta{font:500 13px/1.3 var(--mf);color:var(--dim);margin:0}
 .opened .rec{display:grid;gap:10px}
 .opened .rec+.rec{padding-top:18px;border-top:1px solid var(--edge)}
@@ -248,7 +251,7 @@ footer{border-top:1px solid #121317;padding:40px 0 56px;color:var(--dim);font-si
     <p class="kicker">Try it</p>
     <h2>Seal one conversation, <span class="gold">then open it again.</span></h2>
     <p class="sub">Paste what you asked and what the AI answered. Your bWalletX encrypts it with a key made just for this record.</p>
-    <p class="local"><svg viewBox="0 0 24 24" fill="none" stroke="#ffd24d" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>Nothing is uploaded. The record is sealed in your wallet and stays on this page until you save it.</span></p>
+    <p class="local"><svg viewBox="0 0 24 24" fill="none" stroke="#ffd24d" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>Nothing is uploaded. The record is sealed in your wallet and stays on this page until you save it as a file or to your bDriveX.</span></p>
 
     <div class="tool">
       <div class="panelc">
@@ -285,19 +288,24 @@ footer{border-top:1px solid #121317;padding:40px 0 56px;color:var(--dim);font-si
           <div class="acts">
             <button class="btn btn-gold btn-sm" type="button" id="openNow">Open it again</button>
             <button class="btn btn-ghost btn-sm" type="button" id="save">Save the sealed record</button>
+            <button class="btn btn-ghost btn-sm" type="button" id="saveDrive">Save to my bDriveX</button>
           </div>
+          <p class="msg" id="driveMsg" role="status" hidden></p>
         </div>
       </div>
 
       <div class="panelc" id="open">
         <h3>Open saved records</h3>
         <p class="pd">Drop one or many .brx.json files here: from this page, from the recorder, or shared with you. Only the wallet they were sealed for can open them.</p>
+        <p class="drive-row"><button class="btn btn-gold btn-sm" type="button" id="myRecords">Show my records from bDriveX</button><span>The ones you saved to your bDriveX, on any device.</span></p>
         <div class="drop" id="drop">
           <p>Drop your sealed records here</p>
           <span class="btn btn-ghost btn-sm pick">Choose files<input id="file" type="file" multiple accept=".json,application/json" aria-label="Choose sealed bRecordX records"></span>
         </div>
         <p class="msg" id="openMsg" role="alert" hidden></p>
         <div class="opened" id="opened" aria-live="polite" hidden></div>
+        <div class="opened-acts" id="openedActs" hidden><button class="btn btn-ghost btn-sm" type="button" id="saveOpened">Save these to my bDriveX</button></div>
+        <p class="msg" id="openedDriveMsg" role="status" hidden></p>
       </div>
     </div>
   </div>
@@ -354,7 +362,7 @@ footer{border-top:1px solid #121317;padding:40px 0 56px;color:var(--dim);font-si
       <li><span class="tag live">Live</span><p><b>Open it again</b>: only the wallet that sealed it can.</p></li>
       <li><span class="tag live">Live</span><p><b>Save the sealed record</b> as a file you keep.</p></li>
       <li><span class="tag soon">Coming</span><p><b>Write each sealed record to Bitcoin</b>, from your own wallet, for a small network fee.</p></li>
-      <li><span class="tag soon">Coming</span><p><b>Your records list</b>, read back from Bitcoin and opened by your wallet.</p></li>
+      <li><span class="tag live">Live</span><p><b>Your records list</b>: save records to your bDriveX and open them all again from any device. bDriveX holds them sealed and can't read them.</p></li>
       <li><span class="tag soon">Coming</span><p><b>Record as you go</b> from the bWalletX browser extension, in the AI tools you already use.</p></li>
       <li><span class="tag live">Live</span><p><b>Record Claude Code, Cursor and Codex automatically</b>, through the bWalletX CLI, sealed to your key.</p></li>
       <li><span class="tag live">Live</span><p><b>Open many records at once</b>, a whole session in order.</p></li>
@@ -385,6 +393,7 @@ footer{border-top:1px solid #121317;padding:40px 0 56px;color:var(--dim);font-si
   </div>
 </footer>
 <script src="/record.js"></script>
+<script type="module" src="/drive.js"></script>
 <script src="https://unpkg.com/@bwalletx/connect@0.9.3/dist/bwalletx-connect.global.js" integrity="sha384-OKchoQxqhSS79KTOFRhBESZkvCpVjxLscnbyvsAKfUqJCKzjvO/bimYKypvujCV9" crossorigin="anonymous"></script>
 <script src="/bwx-connect.js"></script>
 </body>

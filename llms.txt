@@ -4,16 +4,17 @@
 
 ## What works today
 
-- [Seal a record](https://brecordx.com/#try): paste a question and an AI answer, connect bWalletX, and the wallet encrypts them. Nothing is uploaded.
+- [Seal a record](https://brecordx.com/#try): paste a question and an AI answer, connect bWalletX, and the wallet encrypts them. Nothing is uploaded unless the user saves it to their bDriveX.
 - Open it again: only the wallet that sealed it can decrypt it.
 - Save the sealed record as a .brx.json file, and open saved files later on the same page (many at once).
 - Share one record: the user's wallet seals a copy for a chosen $handle or identity key, which only that person's wallet can open. Shared records name who sent them.
 - [Record Claude Code, Cursor and Codex automatically](https://brecordx.com/#claude-code): `npm i -g bwalletx && bwalletx record on --to <identity key>` records Claude Code; add `--all` (or `--for claude,cursor,codex`) for Cursor and Codex too (bwalletx 0.8.0+). A hook in each tool seals each turn (what was asked, what was answered) to the user's identity key with a one-time sender key, so the recorder never holds the user's private key. A turn containing a recovery phrase or private key is skipped; API keys, tokens and passwords set in config are blanked out. Records stay in ~/.bwalletx/records. Takes effect in each tool's next session (in an open Claude Code session, type /hooks; Codex asks to trust the new hooks once in /hooks). The user's other Cursor and Codex hooks and settings are left alone. `bwalletx record pause | resume | status | off`.
 
+- [Your records list](https://brecordx.com/#open): save sealed records to the user's own bDriveX (bdrivex.com, the same bWalletX account on every b*X site) and open them all again from any device with "Show my records from bDriveX". bDriveX stores them sealed and cannot read them; the file key is wrapped by the user's wallet.
+
 ## Coming (not live)
 
 - Writing each sealed record to Bitcoin from the user's own wallet, for a small network fee.
-- A records list read back from Bitcoin.
 - Recording as you go from the bWalletX browser extension, and from more AI tools.
 - Showing when something was said without showing what was said.
 
