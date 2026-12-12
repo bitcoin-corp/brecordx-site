@@ -24,9 +24,9 @@
 <meta name="theme-color" content="#000000">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@500&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="preload" href="/fonts/space-grotesk-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/ibm-plex-sans-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/fonts/fonts.css">
 <style>
 :root{
   --bg:#000;--ink:#f4f1e8;--muted:#a9a69c;--dim:#7c7a73;
@@ -144,6 +144,12 @@ select{min-height:46px;appearance:none;background-image:linear-gradient(45deg,tr
 .opened .rec{display:grid;gap:10px}
 .opened .rec+.rec{padding-top:18px;border-top:1px solid var(--edge)}
 .opened .red{margin:0;font-size:13px;color:var(--dim)}
+.opened .from{margin:0;font-size:13px;color:var(--dim)}
+.opened .from.mine{color:var(--gold-hi)}
+.opened .from.warn{color:#f0b45a}
+.opened .share{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.opened .share input{flex:1 1 220px;min-height:40px;padding:0 12px;border-radius:10px;border:1px solid var(--edge);background:transparent;color:var(--ink);font:500 14px/1 var(--mf)}
+.opened .share .msg{flex-basis:100%;margin:0}
 /* Claude Code setup */
 .auto{margin-top:36px;display:grid;grid-template-columns:1.1fr .9fr;gap:20px;align-items:start}
 @media (max-width:900px){.auto{grid-template-columns:1fr}}
@@ -285,7 +291,7 @@ footer{border-top:1px solid #121317;padding:40px 0 56px;color:var(--dim);font-si
 
       <div class="panelc" id="open">
         <h3>Open saved records</h3>
-        <p class="pd">Drop one or many .brx.json files here, from this page or from the Claude Code recorder. Only the wallet they were sealed for can open them.</p>
+        <p class="pd">Drop one or many .brx.json files here: from this page, from the Claude Code recorder, or shared with you. Only the wallet they were sealed for can open them.</p>
         <div class="drop" id="drop">
           <p>Drop your sealed records here</p>
           <span class="btn btn-ghost btn-sm pick">Choose files<input id="file" type="file" multiple accept=".json,application/json" aria-label="Choose sealed bRecordX records"></span>
@@ -333,7 +339,7 @@ footer{border-top:1px solid #121317;padding:40px 0 56px;color:var(--dim);font-si
       <li><b>Your wallet seals it</b><p>bWalletX encrypts the question and the answer with a key made from your own keys, one key per record.</p></li>
       <li><b>Only you can read it back</b><p>bRecordX never sees your words. To open a record, your wallet has to say yes.</p></li>
     </ol>
-    <div class="note"><b>Why keep a record?</b>So you can find what you asked and what you were told, show when it was said, and keep your own history instead of leaving it only with the AI company.</div>
+    <div class="note"><b>Why keep a record?</b>So you can find what you asked and what you were told, and keep your own history instead of leaving it only with the AI company.</div>
   </div>
 </section>
 
@@ -353,7 +359,7 @@ footer{border-top:1px solid #121317;padding:40px 0 56px;color:var(--dim);font-si
       <li><span class="tag live">Live</span><p><b>Open many records at once</b>, a whole session in order.</p></li>
       <li><span class="tag soon">Coming</span><p><b>Record from Cursor, Codex and other AI tools</b>, the same way.</p></li>
       <li><span class="tag soon">Coming</span><p><b>Show when something was said</b>, without showing what was said.</p></li>
-      <li><span class="tag soon">Coming</span><p><b>Share one record</b> with someone you choose.</p></li>
+      <li><span class="tag live">Live</span><p><b>Share one record</b> with someone you choose: your wallet seals a copy that only their wallet can open.</p></li>
     </ul>
   </div>
 </section>

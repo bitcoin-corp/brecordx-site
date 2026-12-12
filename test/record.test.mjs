@@ -62,6 +62,21 @@ await assert.rejects(R.open(me, { ...cliEnv, sender: undefined }));
 assert.match(R.check({ ...cliEnv, sender: 'not-a-key' }), /damaged/);
 assert.match(R.check({ ...cliEnv, sender: '04' + 'a'.repeat(64) }), /damaged/);
 
+// Share: my wallet seals a copy for someone else; only they can open it, and it says it came from me.
+const friend = new ProtoWallet(PrivateKey.fromRandom());
+const { publicKey: friendKey } = await friend.getPublicKey({ identityKey: true });
+const shared = await R.share(me, publicKey, friendKey, back);
+assert.equal(shared.owner, friendKey);
+assert.equal(shared.sender, publicKey);
+assert.equal(R.check(JSON.parse(JSON.stringify(shared))), null);
+assert.equal((await R.open(friend, JSON.parse(JSON.stringify(shared)))).asked, rec.asked);
+await assert.rejects(R.open(me, shared)); // my wallet would try counterparty = me: this copy is theirs
+await assert.rejects(R.open(other, shared));
+await assert.rejects(R.share(me, publicKey, publicKey, back), /your own key/);
+await assert.rejects(R.share(me, publicKey, 'nope', back), /not an identity key/);
+// A shared CLI record keeps its tool/model.
+assert.equal((await R.open(friend, await R.share(me, publicKey, friendKey, opened))).model, 'claude-opus-5-5');
+
 // A real envelope from the CLI's own seal(), when a built bwalletx is at hand (CLI_SEAL=/path/to/dist/record/seal.js).
 if (process.env.CLI_SEAL) {
   const { seal: cliSeal } = await import(process.env.CLI_SEAL);
