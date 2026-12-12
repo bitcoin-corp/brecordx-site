@@ -9,9 +9,10 @@ The website for **bRecordX**, brecordx.com: what you ask AI, and what it answers
 - **Seal a record:** paste a question and an AI answer; the connected bWalletX encrypts them over BRC-100 `encrypt` with protocol `[2, 'brecordx']`, counterparty `self` and a fresh `keyID` per record. Nothing is uploaded and there is no server.
 - **Open it again:** `decrypt` with the same protocol and key ID. Only the wallet that sealed it can.
 - **Save the sealed record** as a `.brx.json` file (`{ brecordx: 1, protocolID, keyID, owner, sealedAt, ciphertext }`, base64) and open it later on the page. Many files can be opened at once.
-- **Record Claude Code automatically** (`bwalletx record on --to <identity key>`, bwalletx CLI 0.7.0+): a Stop hook seals each turn to the owner's identity key from a one-time sender key, so the CLI never holds the owner's private key. Those envelopes also carry `sender` (66-hex public key); the page opens them with `counterparty: sender` instead of `self`. The section's key fills in from the connected wallet.
+- **Record Claude Code, Cursor and Codex automatically** (`bwalletx record on --to <identity key>`, CLI 0.7.0+ for Claude Code; `--all` / `--for cursor,codex` with 0.8.0+): a hook in each tool seals each turn to the owner's identity key from a one-time sender key, so the CLI never holds the owner's private key. Those envelopes also carry `sender` (66-hex public key); the page opens them with `counterparty: sender` instead of `self`. The section's key fills in from the connected wallet.
+- **Share one record:** `bRecordX.share(wallet, myKey, recipient, body)` encrypts with counterparty = the recipient's identity key (a `$handle` is resolved through the bWalletX paymail PKI) and writes `owner` = recipient, `sender` = the sharer. The page labels who sealed each record; a record sealed to you by an unknown key gets a warning, because anyone who knows your public key can seal one.
 
-Writing records to Bitcoin, the records list, recording from the extension and other AI tools, proof of when, and sharing are **Coming** on the page. Move one to Live only when someone can use it.
+Writing records to Bitcoin, the records list, recording from the extension and more AI tools, and proof of when are **Coming** on the page. Move one to Live only when someone can use it.
 
 Note: BRC-42 keys don't include the calling site, so any site that uses protocol `[2, 'brecordx']` derives the same keys. The wallet asks the user before a site uses the protocol.
 
