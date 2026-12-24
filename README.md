@@ -23,6 +23,7 @@ Note: BRC-42 keys don't include the calling site, so any site that uses protocol
 - `record.js`: seal / open / check, exported as `window.bRecordX`, plus the page wiring.
 - `drive.js`: Save to my bDriveX / Show my records from bDriveX (uses `bdx/`).
 - `bwx-connect.js` + `@bwalletx/connect@0.9.3`: the Connect bWalletX button (copied from bmodelx-site; its `bwalletx:connected` event also carries the wallet for record.js).
+- `vendor/bwalletx-connect/`: that package's browser build, copied unchanged from the npm tarball with its licences, so the page runs no script from another host. sha256 `bc384aaa9baa60129f5e4f25b81d694292e80da8872825226b330ca46d4c0d90`. To update: copy the new file in under its version number, then change the `src` and `integrity` in `index.html`.
 - `og-brecordx-v1.png`: the share card; source `media-src/og-brecordx.html` (render at 1200x630). Change the file name (v2…) when the card changes.
 - `vercel.json`: CSP, security headers, the theme file's CORS header, www → apex, deploys from `main` only.
 - `.well-known/bwalletx-theme.json`, `robots.txt`, `sitemap.xml`, `llms.txt`.
