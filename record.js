@@ -26,7 +26,14 @@
     return 'r' + Date.now().toString(36) + '-' + Array.from(r, (b) => b.toString(16).padStart(2, '0')).join('');
   };
 
-  /** Seal { tool, asked, answered } with `wallet`. Resolves with the envelope to keep. */
+  const isKey = (k) => typeof k === 'string' && /^0[23][0-9a-fA-F]{64}$/.test(k);
+
+  /**
+   * Seal { tool, asked, answered } with `wallet`. Resolves with the envelope to keep.
+   * ⚠ The owner is asked of the wallet NOW, never taken from what Connect remembered (`identityKey` is only the
+   * page's guess): somebody who switched accounts in bWalletX since connecting would otherwise get a record that
+   * names the old key while the wallet sealed it to the new one.
+   */
   async function seal(wallet, identityKey, rec, now = new Date()) {
     const body = {
       v: 1,
@@ -39,18 +46,19 @@
     const plaintext = Array.from(enc.encode(JSON.stringify(body)));
     if (plaintext.length > MAX_BYTES) throw new Error('That is too long for one record (200 KB at most). Split it in two.');
     const keyID = newKeyID();
+    const { publicKey: owner } = await wallet.getPublicKey({ identityKey: true });
+    if (!isKey(owner)) throw new Error('Your wallet did not say which key it seals to, so nothing was sealed.');
     const { ciphertext } = await wallet.encrypt({ plaintext, protocolID: PROTOCOL, keyID, counterparty: 'self' });
     return {
       brecordx: 1,
       protocolID: PROTOCOL,
       keyID,
-      owner: identityKey,
+      owner,
       sealedAt: body.at,
       ciphertext: b64(ciphertext),
     };
   }
 
-  const isKey = (k) => typeof k === 'string' && /^0[23][0-9a-fA-F]{64}$/.test(k);
 
   /** Is `x` a sealed record this page can open? Returns an error message or null. */
   function check(x) {
@@ -184,6 +192,8 @@
       $('sKey').textContent = sealed.keyID;
       $('sSize').textContent = kb(atob(sealed.ciphertext).length);
       $('sOwner').textContent = short(sealed.owner);
+      // The wallet is on another account than Connect remembered: show and use the one it sealed to.
+      if (sealed.owner !== key) { key = sealed.owner; $('who').textContent = 'Sealing with ' + short(key); }
       $('sBytes').textContent = sealed.ciphertext.slice(0, 220) + (sealed.ciphertext.length > 220 ? '…' : '');
       $('sealedBox').hidden = false;
       $('opened').hidden = true;

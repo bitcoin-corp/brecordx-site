@@ -32,6 +32,11 @@ await assert.rejects(R.open(other, env));
 // Each record gets its own key.
 const env2 = await R.seal(me, publicKey, rec);
 assert.notEqual(env2.keyID, env.keyID);
+// Switched accounts since Connect: the page still remembers the old key, but the owner is the key the wallet seals to now.
+const { publicKey: oldKey } = await other.getPublicKey({ identityKey: true });
+const switched = await R.seal(me, oldKey, rec);
+assert.equal(switched.owner, publicKey, 'owner must be asked of the wallet, not taken from what Connect remembered');
+assert.equal((await R.open(me, switched)).asked, rec.asked);
 // Refusals.
 await assert.rejects(R.seal(me, publicKey, { tool: 'x', asked: ' ', answered: '' }), /Paste/);
 await assert.rejects(R.seal(me, publicKey, { asked: 'a'.repeat(R.MAX_BYTES + 1) }), /too long/);
